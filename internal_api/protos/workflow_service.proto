@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package internal_api;
+
+// The workflow service definition.
+service WorkflowService {
+  // Executes a workflow.
+  rpc Execute (WorkflowRequest) returns (WorkflowResponse);
+}
+
+// The request message containing the workflow ID and payload.
+message WorkflowRequest {
+  string workflow_id = 1;
+  string payload = 2; // Using JSON string for flexibility initially
+}
+
+// The response message containing the result of the workflow execution.
+message WorkflowResponse {
+  bool success = 1;
+  string message = 2;
+}
