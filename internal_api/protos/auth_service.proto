@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package internal_api;
+
+// Service for user authentication.
+service AuthService {
+  // Handles user login and returns JWT tokens.
+  rpc Login(LoginRequest) returns (LoginResponse);
+
+  // Refreshes an access token using a refresh token.
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse);
+
+  // Logs a user out by invalidating their refresh token.
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+}
+
+// Service for Role-Based Access Control.
+service RBACService {
+  // Checks if a user has a set of permissions.
+  // This uses client-side streaming to allow checking multiple permissions at once.
+  rpc CheckPermissions(stream PermissionRequest) returns (CheckPermissionsResponse);
+
+  // Retrieves the roles assigned to a user.
+  rpc GetUserRoles(UserIdentifier) returns (UserRolesResponse);
+}
+
+// === Authentication Messages ===
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
+message RefreshTokenResponse {
+  string access_token = 1;
+}
+
+message LogoutRequest {
+    string refresh_token = 1;
+}
+
+message LogoutResponse {
+    bool success = 1;
+}
+
+// === RBAC Messages ===
+
+message PermissionRequest {
+  // The JWT access token of the user whose permissions are being checked.
+  // This will be validated by the server.
+  string access_token = 1;
+
+  // The resource the user is trying to access (e.g., "orders", "products").
+  string resource = 2;
+
+  // The action the user is trying to perform (e.g., "CREATE", "READ", "UPDATE", "DELETE").
+  string action = 3;
+}
+
+message CheckPermissionsResponse {
+  // A map where the key is a concatenation of "resource:action" and the value is a boolean
+  // indicating whether the permission is granted.
+  map<string, bool> permissions_status = 1;
+}
+
+message UserIdentifier {
+  string user_id = 1;
+}
+
+message UserRolesResponse {
+  repeated string roles = 1;
+}
